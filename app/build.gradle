@@ -45,22 +45,22 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.fishbowl.app"
+        applicationId "com.finbowl.app"
         minSdkVersion project.properties.minSdkVersion.toInteger()
         targetSdkVersion project.properties.targetSdkVersion.toInteger()
-        versionCode 101418
-        versionName "1.4.10-beta.2"
+        versionCode 100001
+        versionName "1.0.0-beta.1"
 
         if (project.hasProperty("appVersionCode")) {
             versionCode project.property("appVersionCode").toInteger()
-        } else if (System.getenv("FISHBOWL_VERSION_CODE")) {
-            versionCode System.getenv("FISHBOWL_VERSION_CODE").toInteger()
+        } else if (System.getenv("FINBOWL_VERSION_CODE")) {
+            versionCode System.getenv("FINBOWL_VERSION_CODE").toInteger()
         }
 
         if (project.hasProperty("appVersionName")) {
             versionName project.property("appVersionName")
-        } else if (System.getenv("FISHBOWL_VERSION_NAME")) {
-            versionName System.getenv("FISHBOWL_VERSION_NAME")
+        } else if (System.getenv("FINBOWL_VERSION_NAME")) {
+            versionName System.getenv("FINBOWL_VERSION_NAME")
         } else if (appVersionName) {
             versionName appVersionName
         }
@@ -68,8 +68,8 @@ android {
 
         buildConfigField "String", "TERMUX_PACKAGE_VARIANT", "\"" + project.ext.packageVariant + "\"" // Used by TermuxApplication class
 
-        manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.fishbowl.app"
-        manifestPlaceholders.TERMUX_APP_NAME = "Fishbowl"
+        manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.finbowl.app"
+        manifestPlaceholders.TERMUX_APP_NAME = "FinBowl"
 
 
         splits {
@@ -95,22 +95,23 @@ android {
             // Secure production keystore resolution:
             // Prioritizes environment variables (CI secrets) or project properties.
             // Refuses silent testkey fallback when running release tasks in CI.
-            def isCi = (System.getenv("CI") == "true" || System.getenv("GITHUB_ACTIONS") == "true" || project.hasProperty("CI") || project.hasProperty("FISHBOWL_CI"))
+            def isCi = (System.getenv("CI") == "true" || System.getenv("GITHUB_ACTIONS") == "true" || project.hasProperty("CI") || project.hasProperty("FINBOWL_CI") || project.hasProperty("FISHBOWL_CI"))
             def isReleaseTask = gradle.startParameter.taskNames.any { it.contains("Release") }
-            def releaseKeyStorePath = System.getenv("FISHBOWL_RELEASE_KEYSTORE_PATH") ?: (project.findProperty("FISHBOWL_RELEASE_KEYSTORE_PATH") ?: null)
+            def releaseKeyStorePath = System.getenv("FINBOWL_RELEASE_KEYSTORE_PATH") ?: System.getenv("FISHBOWL_RELEASE_KEYSTORE_PATH") ?: (project.findProperty("FINBOWL_RELEASE_KEYSTORE_PATH") ?: (project.findProperty("FISHBOWL_RELEASE_KEYSTORE_PATH") ?: null))
             def isReleaseValidation = project.hasProperty("validateReleaseCompilation") ||
+                                      project.hasProperty("FINBOWL_VALIDATE_RELEASE") ||
                                       project.hasProperty("FISHBOWL_VALIDATE_RELEASE") ||
                                       (System.getenv("GITHUB_WORKFLOW") == "Build Bot")
             if (releaseKeyStorePath && file(releaseKeyStorePath).exists()) {
                 storeFile file(releaseKeyStorePath)
-                keyAlias System.getenv("FISHBOWL_RELEASE_KEY_ALIAS") ?: (project.findProperty("FISHBOWL_RELEASE_KEY_ALIAS") ?: 'alias')
-                storePassword System.getenv("FISHBOWL_RELEASE_STORE_PASSWORD") ?: (project.findProperty("FISHBOWL_RELEASE_STORE_PASSWORD") ?: '')
-                keyPassword System.getenv("FISHBOWL_RELEASE_KEY_PASSWORD") ?: (project.findProperty("FISHBOWL_RELEASE_KEY_PASSWORD") ?: '')
+                keyAlias System.getenv("FINBOWL_RELEASE_KEY_ALIAS") ?: System.getenv("FISHBOWL_RELEASE_KEY_ALIAS") ?: (project.findProperty("FINBOWL_RELEASE_KEY_ALIAS") ?: (project.findProperty("FISHBOWL_RELEASE_KEY_ALIAS") ?: 'alias'))
+                storePassword System.getenv("FINBOWL_RELEASE_STORE_PASSWORD") ?: System.getenv("FISHBOWL_RELEASE_STORE_PASSWORD") ?: (project.findProperty("FINBOWL_RELEASE_STORE_PASSWORD") ?: (project.findProperty("FISHBOWL_RELEASE_STORE_PASSWORD") ?: ''))
+                keyPassword System.getenv("FINBOWL_RELEASE_KEY_PASSWORD") ?: System.getenv("FISHBOWL_RELEASE_KEY_PASSWORD") ?: (project.findProperty("FINBOWL_RELEASE_KEY_PASSWORD") ?: (project.findProperty("FISHBOWL_RELEASE_KEY_PASSWORD") ?: ''))
             } else if (isCi && isReleaseTask && !isReleaseValidation) {
-                throw new GradleException("FISHBOWL_RELEASE_KEYSTORE_PATH must be configured in CI for release builds! Refusing to sign production release APK with untrusted debug testkey.")
+                throw new GradleException("FINBOWL_RELEASE_KEYSTORE_PATH must be configured in CI for release builds! Refusing to sign production release APK with untrusted debug testkey.")
             } else {
                 if (isCi && isReleaseTask) {
-                    logger.warn("[SECURITY NOTICE] Release compilation validation build in CI: FISHBOWL_RELEASE_KEYSTORE_PATH not configured. Signing with untrusted testkey for compilation validation only. This artifact must NOT be published as a production release!")
+                    logger.warn("[SECURITY NOTICE] Release compilation validation build in CI: FINBOWL_RELEASE_KEYSTORE_PATH not configured. Signing with untrusted testkey for compilation validation only. This artifact must NOT be published as a production release!")
                 }
                 storeFile file('testkey_untrusted.jks')
                 keyAlias 'alias'
@@ -170,10 +171,10 @@ android {
         variant.outputs.all { output ->
             if (variant.buildType.name == "debug") {
                 def abi = output.getFilter(com.android.build.OutputFile.ABI)
-                outputFileName = new File("Fishbowl-v" + versionName + "-debug" + (abi ? "-" + abi : "-universal") + ".apk")
+                outputFileName = new File("FinBowl-v" + versionName + "-debug" + (abi ? "-" + abi : "-universal") + ".apk")
             } else if (variant.buildType.name == "release") {
                 def abi = output.getFilter(com.android.build.OutputFile.ABI)
-                outputFileName = new File("Fishbowl-v" + versionName + "-release" + (abi ? "-" + abi : "-universal") + ".apk")
+                outputFileName = new File("FinBowl-v" + versionName + "-release" + (abi ? "-" + abi : "-universal") + ".apk")
             }
         }
     }
