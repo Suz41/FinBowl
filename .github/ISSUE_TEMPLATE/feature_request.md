@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Propose an architecture or feature enhancement for Fishbowl
+about: Propose an architecture or feature enhancement for FinBowl
 title: "[FEATURE] "
 labels: enhancement
 assignees: ''
@@ -14,7 +14,7 @@ A clear and concise description of the proposed enhancement or architectural cap
 A description of the technical limitation, user friction, or workflow problem this feature aims to address.
 
 ## Proposed Implementation
-A technical description of how you would like this feature to function, including relevant Android APIs, POSIX subsystems, or companion service integrations.
+A technical description of how you would like this feature to function, including relevant Android APIs, POSIX subsystems, or Low-RAM tuning behavior.
 
 ## Alternatives Considered
 A description of any alternative designs, configurations, or workarounds considered.
